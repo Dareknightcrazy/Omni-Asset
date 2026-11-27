@@ -15,9 +15,19 @@
 body { background: var(--bg); color: var(--text); line-height: 1.6; padding-bottom: 50px; }
 
 header { background: linear-gradient(180deg, #111827 0%, var(--bg) 100%); border-bottom: 1px solid var(--card-border); padding: 24px 20px; text-align: center; }
-header h1 { font-size: 1.75rem; font-weight: 700; }
+header h1 { font-size: 1.85rem; font-weight: 700; letter-spacing: -0.5px; }
 header h1 span { color: var(--primary); }
 header p { color: var(--muted); font-size: 0.95rem; max-width: 680px; margin: 8px auto 0; }
+
+.live-ticker {
+  background: #111827;
+  border-bottom: 1px solid var(--card-border);
+  padding: 9px 16px;
+  text-align: center;
+  font-size: 0.83rem;
+  font-weight: 600;
+  color: var(--accent);
+}
 
 .container { max-width: 1060px; margin: 28px auto; padding: 0 16px; }
 .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 24px; }
@@ -44,6 +54,9 @@ input:focus, select:focus { outline: none; border-color: var(--primary); }
 .btn-calc { width: 100%; background: var(--primary); color: #fff; border: none; padding: 12px; border-radius: 8px; font-weight: 600; font-size: 0.95rem; cursor: pointer; margin-top: 4px; }
 .btn-calc:hover { background: var(--primary-hover); }
 
+.btn-print { width: 100%; background: #1e293b; color: #cbd5e1; border: 1px solid #334155; padding: 10px; border-radius: 8px; font-weight: 600; font-size: 0.85rem; cursor: pointer; margin-top: 10px; }
+.btn-print:hover { background: #334155; color: #fff; }
+
 .result-box { background: var(--input-bg); border: 1px solid var(--card-border); border-radius: 10px; padding: 16px; margin-top: 18px; }
 .result-row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,0.06); font-size: 0.92rem; }
 .result-row:last-child { border-bottom: none; }
@@ -59,3 +72,12 @@ input:focus, select:focus { outline: none; border-color: var(--primary); }
 
 .legal-box { max-width: 1060px; margin: 36px auto 0; padding: 20px 16px; border-top: 1px solid var(--card-border); font-size: 0.78rem; color: var(--muted); }
 .legal-box p { margin-bottom: 10px; }
+
+/* Clean Print / PDF Slip Styles */
+@media print {
+  body { background: #fff; color: #000; }
+  .tabs, .btn-calc, .btn-print, .partner-box, .badge { display: none !important; }
+  .card { border: 1px solid #ccc; background: #fff; color: #000; }
+  .result-box { background: #f8fafc; border: 1px solid #cbd5e1; }
+  .result-val { color: #047857; }
+            }

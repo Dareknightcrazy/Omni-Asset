@@ -3,28 +3,33 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>OmniAsset Terminal | Crypto Swap, Indian F&O & Forex Calculators</title>
+  <title>OmniAsset | Crypto Swap, Indian F&O & Forex Institutional Calculators</title>
+  <meta name="description" content="Free institutional multi-asset calculator terminal: Real-time Crypto Swap & Gas Estimator, Indian 1% TDS / VDA Tax & NSE USD/INR Margin Calc, and Global Position Sizing." />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
 
 <header>
-  <h1>OmniAsset <span>Terminal</span></h1>
-  <p>Free Crypto Swap Estimator, Indian F&O / TDS Calculator & Global Position Sizing Suite</p>
+  <h1>Omni<span>Asset</span></h1>
+  <p>Institutional Crypto Swap Estimator, Indian F&O / TDS Calculator & Global Position Sizing Suite</p>
 </header>
+
+<div id="liveTicker" class="live-ticker">
+  Fetching live BTC, ETH, SOL &amp; USD/INR institutional rates...
+</div>
 
 <div class="container">
   <div class="tabs">
-    <button class="tab-btn active" data-target="crypto">1. Crypto Swap & Gas</button>
-    <button class="tab-btn" data-target="india-fx">2. India F&O & Crypto Tax</button>
+    <button class="tab-btn active" data-target="crypto">1. Crypto Swap &amp; Gas</button>
+    <button class="tab-btn" data-target="india-fx">2. India F&amp;O &amp; Crypto Tax</button>
     <button class="tab-btn" data-target="global-fx">3. Global Forex Lots</button>
   </div>
 
   <!-- TAB 1: CRYPTO -->
   <div id="crypto" class="tool-panel active">
     <div class="card">
-      <h2>Instant Crypto Swap & Fee Calculator</h2>
-      <p class="sub">Estimate net output after network gas and 0.45% routing spread.</p>
+      <h2>Instant Crypto Swap &amp; Fee Calculator</h2>
+      <p class="sub">Estimate net output after network gas and 0.45% aggregator routing spread.</p>
       <div class="form-grid">
         <div class="form-group">
           <label>You Send (Amount)</label>
@@ -63,19 +68,20 @@
       <button class="btn-calc" id="btnCalcCrypto">Calculate Swap Output</button>
       <div class="result-box">
         <div class="result-row"><span>Gross Value</span><span class="result-val" id="resCryptoUsd">$1,000.00</span></div>
-        <div class="result-row"><span>Gas + Routing Spread</span><span class="result-val" id="resCryptoFee">$4.52</span></div>
-        <div class="result-row"><span>Estimated Net Receive</span><span class="result-val" id="resCryptoNet">5.3809 SOL</span></div>
+        <div class="result-row"><span>Gas + Routing Spread (0.45%)</span><span class="result-val" id="resCryptoFee">$4.52</span></div>
+        <div class="result-row"><span>Estimated Net Receive</span><span class="result-val" id="resCryptoNet">5.38097 SOL</span></div>
       </div>
+      <button class="btn-print" onclick="window.print()">Download / Print Official PDF Slip</button>
     </div>
 
     <div class="card">
       <span class="badge">Auto-Detected Best Route</span>
       <h2>Execute Instant Swap</h2>
-      <p class="sub">Supports both Address-to-Address swaps (BTC/TRC20) & Web3 Wallets (ETH/SOL).</p>
+      <p class="sub">Supports both Address-to-Address swaps (BTC/TRC20) &amp; Web3 Wallets (ETH/SOL).</p>
       <div class="partner-box">
         <strong id="swapRouteTitle">Instant Address Swap (No Wallet Connect Needed)</strong>
         <p class="partner-desc">Automatically selects the lowest-slippage compliant engine for your coin and country.</p>
-        <a href="go.html?type=crypto&mode=instant" id="cryptoSwapBtn" target="_blank" class="partner-link">Swap at Best Live Rate &rarr;</a>
+        <a href="go.html?type=crypto&amp;mode=instant" id="cryptoSwapBtn" target="_blank" class="partner-link">Swap at Best Live Rate &rarr;</a>
       </div>
     </div>
   </div>
@@ -83,13 +89,13 @@
   <!-- TAB 2: INDIA STOCKS, F&O & CRYPTO TAX -->
   <div id="india-fx" class="tool-panel">
     <div class="card">
-      <h2>Indian Crypto Tax (1% TDS) & NSE Currency Calc</h2>
-      <p class="sub">Calculate Section 194S TDS, 30% VDA Tax, or NSE USD/INR contract margin.</p>
+      <h2>Indian Crypto Tax (1% TDS) &amp; NSE Currency Calc</h2>
+      <p class="sub">Calculate Section 194S TDS, 30% VDA Tax, or live NSE USD/INR contract margin.</p>
       <div class="form-grid">
         <div class="form-group">
           <label>Calculation Mode</label>
           <select id="indiaMode">
-            <option value="vda">Crypto 1% TDS & 30% Tax (India)</option>
+            <option value="vda">Crypto 1% TDS &amp; 30% Tax (India)</option>
             <option value="nse">NSE Currency Futures (USD/INR)</option>
           </select>
         </div>
@@ -114,15 +120,16 @@
         <div class="result-row"><span id="indRow2Label">Net Gain</span><span class="result-val" id="indRow2Val">₹24,800.00</span></div>
         <div class="result-row"><span id="indRow3Label">30% Tax + 4% Cess</span><span class="result-val" id="indRow3Val">₹7,737.60</span></div>
       </div>
+      <button class="btn-print" onclick="window.print()">Download / Print Official PDF Slip</button>
     </div>
 
     <div class="card">
-      <span class="badge">SEBI & FIU-IND Compliant</span>
-      <h2>Save on Brokerage & Auto-Track TDS</h2>
-      <p class="sub">Trade Indian equities, F&O, and INR pairs with zero-AMC compliant accounts.</p>
+      <span class="badge">SEBI &amp; FIU-IND Compliant</span>
+      <h2>Save on Brokerage &amp; Auto-Track TDS</h2>
+      <p class="sub">Trade Indian equities, F&amp;O, and INR pairs with zero-AMC compliant accounts.</p>
       <div class="partner-box">
         <strong>Lowest Brokerage Account Match</strong>
-        <p class="partner-desc">Instant UPI/IMPS funding with automated tax & Form 26AS reporting.</p>
+        <p class="partner-desc">Instant UPI/IMPS funding with automated tax &amp; Form 26AS reporting.</p>
         <a href="go.html?type=stocks" target="_blank" class="partner-link">Open Low-Brokerage Account &rarr;</a>
       </div>
     </div>
@@ -131,7 +138,7 @@
   <!-- TAB 3: GLOBAL FOREX -->
   <div id="global-fx" class="tool-panel">
     <div class="card">
-      <h2>Global Forex Position & Pip Calculator</h2>
+      <h2>Global Forex Position &amp; Pip Calculator</h2>
       <p class="sub">Calculate exact lot sizing based on your account balance and risk %.</p>
       <div class="form-grid">
         <div class="form-group">
@@ -164,6 +171,7 @@
         <div class="result-row"><span>Standard Lots</span><span class="result-val" id="resFxLots">0.20 Lots</span></div>
         <div class="result-row"><span>Mini / Micro Lots</span><span class="result-val" id="resFxSubLots">2.00 Mini / 20.0 Micro</span></div>
       </div>
+      <button class="btn-print" onclick="window.print()">Download / Print Official PDF Slip</button>
     </div>
 
     <div class="card">
@@ -180,12 +188,11 @@
 </div>
 
 <div class="legal-box">
-  <p><strong>ASCI & Risk Disclosure:</strong> Crypto products and NFTs are unregulated and can be highly risky. There may be no regulatory recourse for any loss from such transactions.</p>
+  <p><strong>ASCI &amp; Risk Disclosure:</strong> Crypto products and NFTs are unregulated and can be highly risky. There may be no regulatory recourse for any loss from such transactions.</p>
   <p><strong>RBI / FEMA Compliance:</strong> Indian residents may trade currency derivatives only on recognized Indian exchanges (NSE/BSE) through SEBI-registered brokers in permitted INR pairs.</p>
-  <p><strong>Affiliate Disclosure:</strong> This tool is free. We may earn a referral fee or fractional routing spread (0.35%–0.45%) via partner links at no extra cost to you.</p>
+  <p><strong>Affiliate Disclosure:</strong> OmniAsset is free to use. We may earn a referral fee or fractional routing spread (0.35%–0.45%) via partner links at no extra cost to you.</p>
 </div>
 
 <script src="app.js"></script>
 </body>
-  </html>
-  
+</html>

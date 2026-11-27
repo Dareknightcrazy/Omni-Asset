@@ -1,5 +1,38 @@
 document.addEventListener("DOMContentLoaded", () => {
-  // Tab Switcher
+  window.LIVE_USD_INR = 84.50;
+
+  // 1. Live Institutional Price Feed (CoinGecko + ExchangeRate API)
+  const fetchLiveRates = async () => {
+    try {
+      const [cryptoRes, fxRes] = await Promise.all([
+        fetch("https://coingecko.com"),
+        fetch("https://er-api.com")
+      ]);
+      const cryptoData = await cryptoRes.json();
+      const fxData = await fxRes.json();
+
+      const btc = cryptoData.bitcoin?.usd || 92000;
+      const eth = cryptoData.ethereum?.usd || 3200;
+      const sol = cryptoData.solana?.usd || 185;
+      const inr = fxData.rates?.INR || 84.50;
+
+      ["fromToken", "toToken"].forEach((id) => {
+        const sel = document.getElementById(id);
+        sel.querySelector('option[value="BTC"]').dataset.price = btc;
+        sel.querySelector('option[value="ETH"]').dataset.price = eth;
+        sel.querySelector('option[value="SOL"]').dataset.price = sol;
+      });
+      window.LIVE_USD_INR = inr;
+
+      document.getElementById("liveTicker").innerText =
+        `LIVE FEED • BTC: $${btc.toLocaleString()} | ETH: $${eth.toLocaleString()} | SOL: $${sol.toLocaleString()} | USD/INR: ₹${inr.toFixed(2)}`;
+    } catch (e) {
+      document.getElementById("liveTicker").innerText = "LIVE FEED • Standard Institutional Baseline Rates Active";
+    }
+  };
+  fetchLiveRates();
+
+  // 2. Tab Switcher
   document.querySelectorAll(".tab-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
       document.querySelectorAll(".tool-panel").forEach((p) => p.classList.remove("active"));
@@ -9,7 +42,7 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 
-  // Smart Coin Mode Updater (BTC/TRC20 -> ChangeNOW | ETH/SOL -> LI.FI Web3)
+  // 3. Smart Coin Mode Updater (BTC/TRC20 -> ChangeNOW | ETH/SOL -> LI.FI Web3)
   const updateSwapRoute = () => {
     const fromSym = document.getElementById("fromToken").value;
     const toSym = document.getElementById("toToken").value;
@@ -24,15 +57,15 @@ document.addEventListener("DOMContentLoaded", () => {
 
     btn.href = `go.html?type=crypto&mode=${finalMode}`;
     title.innerText = finalMode === "instant"
-      ? "Instant Address Swap (ChangeNOW - No Wallet Connect Needed)"
-      : "Web3 DEX Aggregator (LI.FI - MetaMask / Phantom / Trust Wallet)";
+      ? "Instant Address Swap (No Wallet Connect Needed)"
+      : "Web3 DEX Aggregator (MetaMask / Phantom / Trust Wallet)";
   };
 
   document.getElementById("fromToken").addEventListener("change", updateSwapRoute);
   document.getElementById("toToken").addEventListener("change", updateSwapRoute);
   document.getElementById("networkRoute").addEventListener("change", updateSwapRoute);
 
-  // 1. Crypto Swap Calculator (0.45% Micro-Fee)
+  // 4. Crypto Swap Calculator (0.45% Micro-Fee)
   document.getElementById("btnCalcCrypto").addEventListener("click", () => {
     updateSwapRoute();
     const amount = parseFloat(document.getElementById("cryptoAmount").value) || 0;
@@ -54,7 +87,7 @@ document.addEventListener("DOMContentLoaded", () => {
     document.getElementById("resCryptoNet").innerText = netTokens.toFixed(5) + " " + toSymbol;
   });
 
-  // 2. Global Forex Lot Calculator
+  // 5. Global Forex Lot Calculator
   document.getElementById("btnCalcFx").addEventListener("click", () => {
     const balance = parseFloat(document.getElementById("fxBalance").value) || 0;
     const riskPct = parseFloat(document.getElementById("fxRisk").value) || 0;
@@ -71,7 +104,7 @@ document.addEventListener("DOMContentLoaded", () => {
     document.getElementById("resFxSubLots").innerText = miniLots.toFixed(2) + " Mini / " + microLots.toFixed(1) + " Micro";
   });
 
-  // 3. India Mode Toggle & Calculator
+  // 6. India Mode Toggle & Calculator (Uses Live USD/INR)
   const indiaMode = document.getElementById("indiaMode");
   const calcIndia = () => {
     const mode = indiaMode.value;
@@ -92,12 +125,12 @@ document.addEventListener("DOMContentLoaded", () => {
       document.getElementById("indRow3Label").innerText = "30% VDA Tax + 4% Cess (Sec 115BBH)";
       document.getElementById("indRow3Val").innerText = "₹" + vdaTax.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     } else {
-      const usdRate = 84.50;
+      const usdRate = window.LIVE_USD_INR || 84.50;
       const contractValueInr = val1 * 1000 * usdRate;
       const tickValueInr = val1 * 2.50;
       const approxMarginInr = contractValueInr * 0.03;
 
-      document.getElementById("indRow1Label").innerText = "Total Contract Exposure (INR)";
+      document.getElementById("indRow1Label").innerText = `Total Contract Exposure (@ ₹${usdRate.toFixed(2)})`;
       document.getElementById("indRow1Val").innerText = "₹" + contractValueInr.toLocaleString("en-IN", { maximumFractionDigits: 0 });
       document.getElementById("indRow2Label").innerText = "Value per 1 Tick (0.0025 move)";
       document.getElementById("indRow2Val").innerText = "₹" + tickValueInr.toLocaleString("en-IN", { minimumFractionDigits: 2 });
@@ -122,4 +155,3 @@ document.addEventListener("DOMContentLoaded", () => {
 
   document.getElementById("btnCalcIndia").addEventListener("click", calcIndia);
 });
-        

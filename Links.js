@@ -1,6 +1,6 @@
 const PARTNER_LINKS = {
   // 1. India Traffic Links (vCommission / EarnKaro / Angel One / Dhan / CoinDCX)
-  india_stocks: "https://apna-indian-broker-cash-link-yahan-dalein.com",
+  india_stocks: "https://bitli.in/Jvum7fh,
   india_crypto: "https://apna-fiu-ind-crypto-exchange-link-yahan-dalein.com",
 
   // 2. Foreign Crypto Dual Engine (0.45% Direct Wallet Commission)

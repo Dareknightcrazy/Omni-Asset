@@ -22,12 +22,15 @@ set search_path = public
 as $$
 declare
   v_ready boolean := false;
+  v_unreconciled_wallets boolean := false;
 begin
   if new.enabled then
     select bucket_accounting_ready into v_ready
       from public.coin_wallet_safety_state where id = true;
-    if not coalesce(v_ready, false) then
-      raise exception 'P2P cannot be enabled: wallet bucket accounting has not been reconciled and approved';
+    select exists(select 1 from public.coin_wallets where not bucket_accounting_ready)
+      into v_unreconciled_wallets;
+    if not coalesce(v_ready, false) or v_unreconciled_wallets then
+      raise exception 'P2P cannot be enabled: wallet bucket accounting has not been reconciled and approved for every existing wallet';
     end if;
   end if;
   return new;

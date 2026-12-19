@@ -35,3 +35,11 @@ The database migration provides the authorization boundary, not a complete WebAu
 
 ## Not production-ready yet
 No passkey/OTP verification Edge Function is deployed by this migration. Do not enable P2P until that function, Supabase Auth MFA configuration, WebAuthn RP/origin configuration, recovery flows, bucket-aware wallet accounting, monitoring, and tests are implemented and reviewed.
+
+
+## Wallet bucket accounting safety gate
+Migration `202612190008_p2p_accounting_safety_gate.sql` adds a private, fail-closed readiness flag. Even if an operator attempts to set `coin_p2p_policy.enabled=true`, the database rejects it until `coin_wallet_safety_state.bucket_accounting_ready` is explicitly approved with a review timestamp and reference.
+
+This gate is necessary because the existing fixed-price and metered-session settlement RPCs currently update aggregate `available_coins` / `reserved_coins` but do not consistently debit and restore the purchased, promotional, and received buckets. Historical mixed-bucket spend records do not contain enough allocation detail to safely infer every wallet's current bucket balances. Do not mark accounting ready based on aggregate balances alone.
+
+Before readiness can be approved, implement and test exact bucket allocation for new reservations, session charges, refunds, and releases; reconcile existing wallets from trustworthy payment/reward/usage records or require a controlled administrative reconciliation; then run concurrency, idempotency, no-overdraft, and ledger-to-wallet invariant tests. P2P remains disabled until all of that is complete.

@@ -43,3 +43,19 @@ Migration `202612190008_p2p_accounting_safety_gate.sql` adds a private, fail-clo
 This gate is necessary because the existing fixed-price and metered-session settlement RPCs currently update aggregate `available_coins` / `reserved_coins` but do not consistently debit and restore the purchased, promotional, and received buckets. Historical mixed-bucket spend records do not contain enough allocation detail to safely infer every wallet's current bucket balances. Do not mark accounting ready based on aggregate balances alone.
 
 Before readiness can be approved, implement and test exact bucket allocation for new reservations, session charges, refunds, and releases; reconcile existing wallets from trustworthy payment/reward/usage records or require a controlled administrative reconciliation; then run concurrency, idempotency, no-overdraft, and ledger-to-wallet invariant tests. P2P remains disabled until all of that is complete.
+
+
+## Final coin transferability policy
+
+| Coin source | Spend in Omni-Asset tools | Transfer to another user |
+| --- | --- | --- |
+| Daily login reward | Yes | No |
+| Welcome wheel reward | Yes | No |
+| 7-day streak bonus | Yes | No |
+| Recharge bonus coins | Yes | No |
+| Recharge base/purchased coins | Yes | Yes |
+| Coins received through P2P | Yes | Yes |
+
+The wallet keeps promotional, purchased, and received balances separately. Tool usage reserves promotional coins first, then purchased coins, then received coins. A failed tool operation restores the exact original buckets. P2P may debit only purchased and received buckets. Thus login rewards and every other promotional reward/bonus can never be transferred, even after being spent in tools or mixed with other balances.
+
+Migration `202612190009_exact_coin_bucket_accounting.sql` implements the per-bucket reserve, charge, refund, and session-release allocations. Existing non-empty wallets are marked as requiring reconciliation because the old mixed-bucket ledger cannot reliably reconstruct their historic split. P2P enablement also checks that every existing wallet is reconciled and that the global audit approval flag is set. Do not manually mark these flags ready without verified payment, reward, transfer, and usage records plus invariant tests.

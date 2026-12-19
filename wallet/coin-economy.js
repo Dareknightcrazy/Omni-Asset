@@ -24,12 +24,29 @@ export const REPORT_PRICES = Object.freeze({
   premium: 200  // ₹2.00
 });
 
+/**
+ * Rewards are promotional coins and never expire in v1.
+ * Claims are once per UTC calendar day. The UI must show the next reset time
+ * in the user's local timezone; do not use the browser clock to grant rewards.
+ */
 export const DAILY_REWARDS = Object.freeze({
   dailyLoginCoins: 5,
   streakDays: 7,
   streakBonusCoins: 20,
   timezonePolicy: "UTC",
-  oneClaimPerUtcDay: true
+  oneClaimPerUtcDay: true,
+  missedDayResetsStreak: true,
+  earnedCoinsExpire: false
+});
+
+/** UX-only thresholds. These values never authorize a debit or a free paid run. */
+export const LOW_BALANCE_UX = Object.freeze({
+  reminderThresholdCoins: 20,
+  reminderCooldownHours: 24,
+  dismissible: true,
+  interruptActiveSession: false,
+  keepFreeToolsAvailable: true,
+  keepFreeReportCreditsAvailable: true
 });
 
 export const TOOL_PRICES = Object.freeze({
@@ -39,6 +56,17 @@ export const TOOL_PRICES = Object.freeze({
   indiaTaxReport: 20,
   advancedPortfolioAnalysis: 50
 });
+
+export function shouldShowLowBalanceReminder(availableCoins, lastDismissedAt, now = Date.now()) {
+  if (!Number.isSafeInteger(availableCoins) || availableCoins < 0) {
+    throw new RangeError("availableCoins must be a non-negative safe integer");
+  }
+  if (availableCoins > LOW_BALANCE_UX.reminderThresholdCoins) return false;
+  if (!lastDismissedAt) return true;
+  const dismissedAt = new Date(lastDismissedAt).getTime();
+  if (!Number.isFinite(dismissedAt)) return true;
+  return now - dismissedAt >= LOW_BALANCE_UX.reminderCooldownHours * 60 * 60 * 1000;
+}
 
 export function getPlan(planId) {
   return RECHARGE_PLANS.find(plan => plan.id === planId) ?? null;

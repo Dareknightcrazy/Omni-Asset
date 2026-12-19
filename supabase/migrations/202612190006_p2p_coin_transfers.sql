@@ -153,6 +153,9 @@ begin
   if not coalesce(v_policy.enabled, false) then
     raise exception 'Peer-to-peer transfers are not enabled yet';
   end if;
+  if v_policy.transfer_fee_coins <> 0 then
+    raise exception 'Non-zero transfer fees are not supported in this release';
+  end if;
   if p_amount_coins < v_policy.min_transfer_coins
      or p_amount_coins > v_policy.max_transfer_coins then
     raise exception 'Transfer amount is outside the allowed range';

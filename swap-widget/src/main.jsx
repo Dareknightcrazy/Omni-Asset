@@ -3,7 +3,6 @@ import ReactDOM from 'react-dom/client';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { LiFiWidget } from '@lifi/widget';
 import { EthereumProvider } from '@lifi/widget-provider-ethereum';
-import '@lifi/widget/styles.css';
 import './style.css';
 
 const queryClient = new QueryClient();

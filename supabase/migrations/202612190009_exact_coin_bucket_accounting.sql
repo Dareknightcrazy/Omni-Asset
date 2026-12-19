@@ -405,7 +405,7 @@ end; $$;
 
 create or replace function public.coin_stop_tool_session(p_session_id uuid)
 returns jsonb language plpgsql security definer set search_path = public, auth
-as $
+as $function$
 declare
   v_user uuid:=auth.uid();
   v_tick jsonb;
@@ -460,7 +460,7 @@ begin
   return jsonb_build_object('session_id',p_session_id,'status',v_session.status,
     'billed_minutes',v_session.billed_minutes,'charged_coins',v_session.charged_coins,
     'released_coins',v_release);
-end; $;
+end; $function$;
 
 -- Revoke PUBLIC execute; authenticated users may call only their own security-definer RPCs.
 revoke all on function public.coin_reserve_tool_usage(uuid,text) from public;

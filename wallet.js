@@ -45,7 +45,24 @@ async function loadWallet(user) {
   currentOmniId = profile?.public_id || "";
   $("omniId").textContent = currentOmniId || "Profile not created yet";
   $("copyOmniId").disabled = !currentOmniId;
-  const { data: activity, error: activityError } = await supabase.from("coin_ledger")\n    .select("event_type,bucket,amount,created_at,reference_id")\n    .eq("user_id", user.id).order("created_at", { ascending: false }).limit(12);\n  if (activityError) throw activityError;\n  const activityList = $("activityList");\n  activityList.replaceChildren();\n  if (!activity?.length) {\n    const empty = document.createElement("p"); empty.textContent = "No wallet activity yet."; activityList.append(empty);\n  } else {\n    for (const entry of activity) {\n      const row = document.createElement("div"); row.className = "activity-row";\n      const detail = document.createElement("span"); detail.textContent = `${entry.event_type.replaceAll("_", " ")} · ${entry.bucket}`;\n      const amount = document.createElement("strong"); amount.textContent = `${coins(entry.amount)} coins`;\n      const date = document.createElement("small"); date.textContent = new Date(entry.created_at).toLocaleString();\n      row.append(detail, amount, date); activityList.append(row);\n    }\n  }\n  const { data: spin, error: spinError } = await supabase.from("coin_welcome_spin_claims")
+  const { data: activity, error: activityError } = await supabase.from("coin_ledger")
+    .select("event_type,bucket,amount,created_at,reference_id")
+    .eq("user_id", user.id).order("created_at", { ascending: false }).limit(12);
+  if (activityError) throw activityError;
+  const activityList = $("activityList");
+  activityList.replaceChildren();
+  if (!activity?.length) {
+    const empty = document.createElement("p"); empty.textContent = "No wallet activity yet."; activityList.append(empty);
+  } else {
+    for (const entry of activity) {
+      const row = document.createElement("div"); row.className = "activity-row";
+      const detail = document.createElement("span"); detail.textContent = `${entry.event_type.replaceAll("_", " ")} · ${entry.bucket}`;
+      const amount = document.createElement("strong"); amount.textContent = `${coins(entry.amount)} coins`;
+      const date = document.createElement("small"); date.textContent = new Date(entry.created_at).toLocaleString();
+      row.append(detail, amount, date); activityList.append(row);
+    }
+  }
+  const { data: spin, error: spinError } = await supabase.from("coin_welcome_spin_claims")
     .select("reward_coins").eq("user_id", user.id).maybeSingle();
   if (spinError) throw spinError;
   $("spinButton").disabled = Boolean(spin);

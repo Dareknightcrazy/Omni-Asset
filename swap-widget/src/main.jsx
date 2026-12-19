@@ -10,7 +10,6 @@ const queryClient = new QueryClient();
 const integrator = 'omni-asset-098765432';
 const widgetConfig = {
   integrator,
-  fee: 0.0025,
   providers: [
     EthereumProvider({
       baseAccount: true,
@@ -44,7 +43,7 @@ function App() {
       </section>
       <section className="widget-shell">
         <QueryClientProvider client={queryClient}>
-          <LiFiWidget integrator={integrator} config={widgetConfig} />
+          <LiFiWidget integrator={integrator} fee={0.0025} config={widgetConfig} />
         </QueryClientProvider>
       </section>
       <footer>

@@ -405,25 +405,62 @@ end; $$;
 
 create or replace function public.coin_stop_tool_session(p_session_id uuid)
 returns jsonb language plpgsql security definer set search_path = public, auth
-as $$
+as $
 declare
   v_user uuid:=auth.uid();
   v_tick jsonb;
   v_session public.coin_tool_sessions%rowtype;
+  v_release bigint;
+  v_release_promo bigint;
+  v_release_purchased bigint;
+  v_release_received bigint;
 begin
   if v_user is null then raise exception 'Authentication required'; end if;
   v_tick:=public.coin_tick_tool_session(p_session_id);
   select * into v_session from public.coin_tool_sessions
     where id=p_session_id and user_id=v_user for update;
   if not found then raise exception 'Session not found'; end if;
-  -- Tick expires at the max duration and already releases the unused allocation.
+
   if v_session.status='active' then
+    v_release_promo:=v_session.reserved_promotional_coins-v_session.charged_promotional_coins;
+    v_release_purchased:=v_session.reserved_purchased_coins-v_session.charged_purchased_coins;
+    v_release_received:=v_session.reserved_received_coins-v_session.charged_received_coins;
+    v_release:=v_release_promo+v_release_purchased+v_release_received;
+
+    if v_release>0 then
+      update public.coin_wallets set
+        reserved_coins=reserved_coins-v_release,
+        available_coins=available_coins+v_release,
+        promotional_coins=promotional_coins+v_release_promo,
+        purchased_coins=purchased_coins+v_release_purchased,
+        received_coins=coalesce(received_coins,0)+v_release_received,
+        reserved_promotional_coins=reserved_promotional_coins-v_release_promo,
+        reserved_purchased_coins=reserved_purchased_coins-v_release_purchased,
+        reserved_received_coins=reserved_received_coins-v_release_received,
+        updated_at=now()
+      where user_id=v_user;
+
+      if v_release_promo>0 then
+        insert into public.coin_ledger(user_id,event_key,event_type,bucket,amount,reference_id)
+        values(v_user,'session-release:'||p_session_id::text||':promotional','session_release','promotional',v_release_promo,p_session_id::text);
+      end if;
+      if v_release_purchased>0 then
+        insert into public.coin_ledger(user_id,event_key,event_type,bucket,amount,reference_id)
+        values(v_user,'session-release:'||p_session_id::text||':purchased','session_release','purchased',v_release_purchased,p_session_id::text);
+      end if;
+      if v_release_received>0 then
+        insert into public.coin_ledger(user_id,event_key,event_type,bucket,amount,reference_id)
+        values(v_user,'session-release:'||p_session_id::text||':received','session_release','received',v_release_received,p_session_id::text);
+      end if;
+    end if;
     update public.coin_tool_sessions set status='ended',ended_at=now() where id=p_session_id;
   end if;
-  return jsonb_build_object('session_id',p_session_id,'status',
-    (select status from public.coin_tool_sessions where id=p_session_id),
-    'billed_minutes',v_session.billed_minutes,'charged_coins',v_session.charged_coins);
-end; $$;
+
+  select * into v_session from public.coin_tool_sessions where id=p_session_id;
+  return jsonb_build_object('session_id',p_session_id,'status',v_session.status,
+    'billed_minutes',v_session.billed_minutes,'charged_coins',v_session.charged_coins,
+    'released_coins',v_release);
+end; $;
 
 -- Revoke PUBLIC execute; authenticated users may call only their own security-definer RPCs.
 revoke all on function public.coin_reserve_tool_usage(uuid,text) from public;

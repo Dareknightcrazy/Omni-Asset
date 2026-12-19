@@ -122,11 +122,33 @@ begin
     raise exception 'Transfer amount is outside the allowed range';
   end if;
 
-  insert into public.coin_wallets(user_id) values (v_sender) on conflict do nothing;
-  perform 1 from public.coin_wallets where user_id = v_sender for update;
+  -- Fast path for completed idempotent retries.
+  select * into v_prior from public.coin_p2p_transfers
+    where sender_id = v_sender and idempotency_key = p_idempotency_key;
+  if found then
+    return jsonb_build_object(
+      'success', true, 'transfer_id', v_prior.id,
+      'amount_coins', v_prior.amount_coins, 'idempotent_replay', true
+    );
+  end if;
 
-  -- An idempotent retry of a completed transfer returns the original receipt.
-  -- It does not require or consume another authorization grant.
+  select user_id into v_recipient
+    from public.omni_user_profiles
+    where public_id = upper(trim(p_recipient_public_id));
+  if v_recipient is null then raise exception 'Recipient Omni ID not found'; end if;
+  if v_recipient = v_sender then raise exception 'Self-transfer is not allowed'; end if;
+
+  insert into public.coin_wallets(user_id) values (v_sender) on conflict do nothing;
+  insert into public.coin_wallets(user_id) values (v_recipient) on conflict do nothing;
+
+  -- Lock BOTH wallets in stable UUID order before locking either individually.
+  -- This prevents opposite-direction transfers from acquiring locks in reverse order.
+  perform user_id from public.coin_wallets
+    where user_id in (v_sender, v_recipient)
+    order by user_id
+    for update;
+
+  -- Re-check after the locks so concurrent duplicate requests cannot debit twice.
   select * into v_prior from public.coin_p2p_transfers
     where sender_id = v_sender and idempotency_key = p_idempotency_key;
   if found then
@@ -147,20 +169,6 @@ begin
   if v_grant_id is null then
     raise exception 'Transfer authorization is invalid, expired, or already used';
   end if;
-
-  select user_id into v_recipient
-    from public.omni_user_profiles
-    where public_id = upper(trim(p_recipient_public_id));
-  if v_recipient is null then raise exception 'Recipient Omni ID not found'; end if;
-  if v_recipient = v_sender then raise exception 'Self-transfer is not allowed'; end if;
-
-  insert into public.coin_wallets(user_id) values (v_recipient) on conflict do nothing;
-
-  -- Lock both wallets in stable UUID order to reduce deadlocks.
-  perform user_id from public.coin_wallets
-    where user_id in (v_sender, v_recipient)
-    order by user_id
-    for update;
 
   select * into v_sender_wallet from public.coin_wallets where user_id = v_sender;
   if v_sender_wallet.available_coins < p_amount_coins then

@@ -29,6 +29,22 @@ export const REPORT_PRICES = Object.freeze({
  * Claims are once per UTC calendar day. The UI must show the next reset time
  * in the user's local timezone; do not use the browser clock to grant rewards.
  */
+/**
+ * One-time welcome wheel. Weights are basis points out of 10,000.
+ * Expected payout = 19.5 coins; selection must happen server-side only.
+ */
+export const WELCOME_SPIN_REWARDS = Object.freeze([
+  { coins: 0, weight: 100 },
+  { coins: 5, weight: 2000 },
+  { coins: 10, weight: 2500 },
+  { coins: 15, weight: 1800 },
+  { coins: 20, weight: 1400 },
+  { coins: 30, weight: 1000 },
+  { coins: 50, weight: 700 },
+  { coins: 75, weight: 400 },
+  { coins: 100, weight: 100 }
+]);
+
 export const DAILY_REWARDS = Object.freeze({
   dailyLoginCoins: 5,
   streakDays: 7,

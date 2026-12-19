@@ -36,7 +36,7 @@ $$;
 
 drop trigger if exists coin_p2p_requires_reconciled_wallet on public.coin_p2p_policy;
 create trigger coin_p2p_requires_reconciled_wallet
-  before insert or update of enabled on public.coin_p2p_policy
+  before insert or update on public.coin_p2p_policy
   for each row execute function public.coin_guard_p2p_enablement();
 
 revoke all on public.coin_wallet_safety_state from anon, authenticated;

@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Omni-Asset account and utility coin wallet">
+  <title>Omni-Asset Wallet</title>
+  <link rel="stylesheet" href="wallet.css">
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <a class="brand" href="index.html">OMNI<span>ASSET</span></a>
+      <span class="status" id="connectionStatus">Checking configuration…</span>
+    </header>
+
+    <section class="intro">
+      <p class="eyebrow">UNIVERSAL COIN WALLET</p>
+      <h1>Your tools. One wallet.</h1>
+      <p>Earn promotional coins, use them across Omni-Asset tools, and track every balance transparently.</p>
+    </section>
+
+    <section class="panel" id="authPanel">
+      <h2>Sign in or create your account</h2>
+      <p>We will email you a secure sign-in link. No password is required here.</p>
+      <form id="signInForm">
+        <label for="email">Email address</label>
+        <input id="email" type="email" autocomplete="email" required placeholder="you@example.com">
+        <button type="submit" id="signInButton">Email me a sign-in link</button>
+      </form>
+      <p class="message" id="authMessage" role="status" aria-live="polite"></p>
+    </section>
+
+    <section class="dashboard hidden" id="dashboard">
+      <div class="welcome-row">
+        <div><p class="eyebrow">ACCOUNT</p><h2 id="userEmail">Signed in</h2></div>
+        <button class="button-secondary" id="signOutButton" type="button">Sign out</button>
+      </div>
+
+      <div class="balance-grid">
+        <article class="balance-card primary"><span>Available coins</span><strong id="availableCoins">—</strong><small>Ready to use</small></article>
+        <article class="balance-card"><span>Promotional</span><strong id="promotionalCoins">—</strong><small>Rewards and bonuses · not transferable</small></article>
+        <article class="balance-card"><span>Purchased</span><strong id="purchasedCoins">—</strong><small>Recharge base coins</small></article>
+        <article class="balance-card"><span>Received</span><strong id="receivedCoins">—</strong><small>Coins received from other users</small></article>
+      </div>
+
+      <div class="action-grid">
+        <article class="panel">
+          <p class="eyebrow">DAILY REWARD</p><h3>Claim your daily coins</h3>
+          <p>5 coins daily. Claim on 7 consecutive days to receive an extra 20-coin streak bonus.</p>
+          <button id="dailyRewardButton" type="button">Claim daily reward</button>
+          <p class="message" id="dailyMessage" role="status" aria-live="polite"></p>
+        </article>
+        <article class="panel">
+          <p class="eyebrow">WELCOME REWARD</p><h3>One-time welcome spin</h3>
+          <p>New accounts can spin once. The server selects and records the result securely.</p>
+          <div class="wheel-result" id="wheelResult">?</div>
+          <button id="spinButton" type="button">Spin welcome wheel</button>
+          <p class="message" id="spinMessage" role="status" aria-live="polite"></p>
+        </article>
+      </div>
+
+      <article class="panel identity">
+        <div><p class="eyebrow">YOUR PUBLIC OMNI ID</p><h3 id="omniId">Not available</h3><p>Use this ID as an account locator only. It is not a password or transfer authorization.</p></div>
+        <button class="button-secondary" id="copyOmniId" type="button" disabled>Copy ID</button>
+      </article>
+
+      <article class="panel">
+        <p class="eyebrow">RECENT ACTIVITY</p><h3>Wallet transaction history</h3>
+        <p>Latest coin rewards and wallet events recorded by the database.</p>
+        <div class="activity-list" id="activityList"><p>Sign in to load activity.</p></div>
+      </article>
+
+      <div class="notice"><strong>Not activated yet:</strong> coin purchases, paid tool execution, report credits and P2P transfers stay unavailable until their server-side payment, security and accounting checks are deployed. Your promotional coins cannot be transferred.</div>
+    </section>
+
+    <footer>Omni-Asset credits are internal utility credits, not cryptocurrency, investments, cash balances or guaranteed redeemable value. <a href="index.html">Return to tools</a>.</footer>
+  </main>
+  <script src="wallet-config.js"></script>
+  <script type="module" src="wallet.js"></script>
+</body>
+</html>

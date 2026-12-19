@@ -10,7 +10,7 @@
     .spinner { width: 32px; height: 32px; border: 3px solid #3b82f6; border-top-color: transparent; border-radius: 50%; animation: spin 0.8s linear infinite; margin: 0 auto 14px; }
     @keyframes spin { to { transform: rotate(360deg); } }
   </style>
-  <script src="links.js"></script>
+  <script src="Links.js"></script>
 </head>
 <body>
   <div class="box">
@@ -39,7 +39,7 @@
       }
     }
 
-    setTimeout(() => { window.location.replace(targetUrl); }, 350);
+    if (!targetUrl) {\n      document.querySelector(".spinner").style.display = "none";\n      document.querySelector("h3").textContent = "Partner link not configured";\n      document.getElementById("routeStatus").textContent = "This destination is not available yet. Return to Omni-Asset and try another tool.";\n    } else {\n      setTimeout(() => { window.location.replace(targetUrl); }, 350);\n    }
   </script>
 </body>
 </html>

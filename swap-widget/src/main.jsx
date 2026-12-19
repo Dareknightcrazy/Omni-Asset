@@ -10,12 +10,7 @@ const queryClient = new QueryClient();
 const integrator = 'omni-asset-098765432';
 const widgetConfig = {
   integrator,
-  feeConfig: {
-    name: 'Omni-Asset',
-    fee: 0.0025,
-    showFeePercentage: true,
-    showFeeTooltip: true
-  },
+  fee: 0.0025,
   providers: [
     EthereumProvider({
       baseAccount: true,

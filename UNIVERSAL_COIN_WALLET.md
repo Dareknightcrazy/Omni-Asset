@@ -2,6 +2,9 @@
 
 ## Agreed customer-friendly reward and low-balance policy
 - One shared coin wallet across Omni-Asset tools.
+- First-time welcome experience: one **Welcome Spin Wheel per account**, with possible prizes from 0 to 100 promotional coins. It is a one-time reward, not a daily wheel.
+- Welcome wheel odds (out of 10,000): 0 coins 1%; 5 coins 20%; 10 coins 25%; 15 coins 18%; 20 coins 14%; 30 coins 10%; 50 coins 7%; 75 coins 4%; 100 coins 1%. Expected payout is 19.5 coins per new account.
+- The server chooses the prize using secure randomness, records the claim exactly once, and credits the wallet atomically. Never accept a prize amount sent by the browser. A zero-coin result still consumes the one-time welcome spin; the user can earn normal daily rewards afterward.
 - Daily login reward: **5 promotional coins** once per UTC calendar day.
 - Streak reward: **20 extra promotional coins on the 7th consecutive claimed day** (5 daily + 20 streak = 25 coins on day 7).
 - A missed UTC day resets the streak counter, but never removes coins already earned.

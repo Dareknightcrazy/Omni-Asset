@@ -4,6 +4,9 @@
 
 create extension if not exists pgcrypto;
 
+alter table public.coin_wallets
+  add column if not exists received_coins bigint not null default 0 check (received_coins >= 0);
+
 create table if not exists public.omni_user_profiles (
   user_id uuid primary key references auth.users(id) on delete cascade,
   public_id text not null unique
@@ -101,16 +104,19 @@ set search_path = public, auth
 as $$
 declare
   v_public_id text := upper(trim(coalesce(p_public_id, '')));
+  v_match text;
 begin
   if auth.uid() is null then raise exception 'Authentication required'; end if;
   if v_public_id !~ '^OMNI-[A-F0-9]{12}$' then
     return jsonb_build_object('found', false);
   end if;
-  return (
-    select jsonb_build_object('found', true, 'public_id', p.public_id)
+  select p.public_id into v_match
     from public.omni_user_profiles p
-    where p.public_id = v_public_id
-  ) or jsonb_build_object('found', false);
+    where p.public_id = v_public_id;
+  if v_match is null then
+    return jsonb_build_object('found', false);
+  end if;
+  return jsonb_build_object('found', true, 'public_id', v_match);
 end;
 $$;
 

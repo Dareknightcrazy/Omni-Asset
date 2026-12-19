@@ -1,0 +1,19 @@
+{
+  "name": "omni-asset",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "build": "vite build --config swap-widget/vite.config.js && node scripts/copy-static.mjs"
+  },
+  "dependencies": {
+    "@lifi/widget": "latest",
+    "@lifi/widget-provider-ethereum": "latest",
+    "@tanstack/react-query": "latest",
+    "react": "latest",
+    "react-dom": "latest"
+  },
+  "devDependencies": {
+    "vite": "latest"
+  }
+}
